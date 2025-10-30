@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EVANA Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .success { background: #d4edda; }
+        .error { background: #f8d7da; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🔧 EVANA Frontend Debug</h1>
+    
+    <div class="test">
+        <h3>1. Test API Connection</h3>
+        <button onclick="testAPI()">Test API</button>
+        <div id="apiResult"></div>
+    </div>
+    
+    <div class="test">
+        <h3>2. Test Login</h3>
+        <input type="email" id="testEmail" placeholder="Email" value="test@example.com">
+        <input type="password" id="testPassword" placeholder="Password" value="password123">
+        <button onclick="testLogin()">Test Login</button>
+        <div id="loginResult"></div>
+    </div>
+    
+    <div class="test">
+        <h3>3. Test Signup</h3>
+        <input type="text" id="testName" placeholder="Name" value="New User">
+        <input type="email" id="testSignupEmail" placeholder="Email" value="newuser@example.com">
+        <input type="password" id="testSignupPassword" placeholder="Password" value="password123">
+        <button onclick="testSignup()">Test Signup</button>
+        <div id="signupResult"></div>
+    </div>
+    
+    <div class="test">
+        <h3>4. Check Elements</h3>
+        <button onclick="checkElements()">Check Form Elements</button>
+        <div id="elementsResult"></div>
+    </div>
+
+    <script>
+        const API_BASE = "http://127.0.0.1:5000/api";
+        
+        async function testAPI() {
+            const result = document.getElementById('apiResult');
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                result.innerHTML = `<div class="success">✅ API Working: ${JSON.stringify(data)}</div>`;
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ API Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function testLogin() {
+            const result = document.getElementById('loginResult');
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    result.innerHTML = `<div class="success">✅ Login Success: ${JSON.stringify(data)}</div>`;
+                } else {
+                    result.innerHTML = `<div class="error">❌ Login Failed: ${data.message}</div>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ Login Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function testSignup() {
+            const result = document.getElementById('signupResult');
+            const name = document.getElementById('testName').value;
+            const email = document.getElementById('testSignupEmail').value;
+            const password = document.getElementById('testSignupPassword').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, role: 'user' })
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    result.innerHTML = `<div class="success">✅ Signup Success: ${JSON.stringify(data)}</div>`;
+                } else {
+                    result.innerHTML = `<div class="error">❌ Signup Failed: ${data.message}</div>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ Signup Error: ${error.message}</div>`;
+            }
+        }
+        
+        function checkElements() {
+            const result = document.getElementById('elementsResult');
+            const elements = [
+                'authPage', 'loginForm', 'signupForm', 'loginEmail', 'loginPassword',
+                'signupName', 'signupEmail', 'signupPassword', 'userDashboard', 'caretakerDashboard'
+            ];
+            
+            let html = '<h4>Element Check:</h4>';
+            elements.forEach(id => {
+                const element = document.getElementById(id);
+                const exists = element ? '✅' : '❌';
+                html += `<div>${exists} ${id}: ${element ? 'Found' : 'Missing'}</div>`;
+            });
+            
+            result.innerHTML = html;
+        }
+        
+        // Auto-run tests
+        window.onload = function() {
+            testAPI();
+            checkElements();
+        };
+    </script>
+</body>
+</html>
